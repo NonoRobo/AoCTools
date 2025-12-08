@@ -100,6 +100,29 @@ namespace AoCTools.Numbers
             return CreateFromMinMax(resMin, resMax);
         }
 
+        /// <summary>
+        /// Creates one or two Ranges that represent the union of two ranges.
+        /// Example: A = 1 to 3, B = 5 to 7, result = 1 to 3 and 5 to 7.
+        /// Example: A = 1 to 4, B = 3 to 7, result = 1 to 7.
+        /// </summary>
+        /// <param name="rangeA"></param>
+        /// <param name="rangeB"></param>
+        /// <returns></returns>
+        public static Range[] CreateFromUnion(Range rangeA, Range rangeB)
+        {
+            var leftRange = rangeA.Min < rangeB.Min ? rangeA : rangeB;
+            var rightRange = rangeA.Min < rangeB.Min ? rangeB : rangeA;
+
+            if (leftRange.Max >= rightRange.Min)
+            {
+                return [ CreateFromMinMax(leftRange.Min, Math.Max(leftRange.Max, rightRange.Max)) ];
+            }
+            else
+            {
+                return [ leftRange, rightRange ];
+            }
+        }
+
         #endregion
 
         /// <summary>
