@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 
 namespace AoCTools.Frame.TwoDimensions
@@ -198,5 +198,32 @@ namespace AoCTools.Frame.TwoDimensions
         {
             return center + center - reference;
         }
+
+        /// <summary>
+        /// Computes euclidian distance between <paramref name="coordinates1"/> and <paramref name="coordinates2"/>
+        /// </summary>
+        /// <param name="coordinates1"></param>
+        /// <param name="coordinates2"></param>
+        /// <returns></returns>
+        public static double ComputeDistance_Euclidian(Coordinates coordinates1, Coordinates coordinates2)
+        {
+            var maxCol = Math.Max(Math.Abs(coordinates1.Col), Math.Abs(coordinates2.Col));
+            var minCol = Math.Min(Math.Abs(coordinates1.Col), Math.Abs(coordinates2.Col));
+            var maxRow = Math.Max(Math.Abs(coordinates1.Row), Math.Abs(coordinates2.Row));
+            var minRow = Math.Min(Math.Abs(coordinates1.Row), Math.Abs(coordinates2.Row));
+            return Math.Sqrt(Math.Pow(maxCol - minCol, 2) + Math.Pow(maxRow - minRow, 2));
+        }
+
+        /// <summary>
+        /// Computes manhattan distance between <paramref name="coordinates1"/> and <paramref name="coordinates2"/>
+        /// </summary>
+        /// <param name="coordinates1"></param>
+        /// <param name="coordinates2"></param>
+        /// <returns></returns>
+        public static long ComputeDistance_Manhattan(Coordinates coordinates1, Coordinates coordinates2)
+        {
+            return Math.Abs(coordinates1.Row - coordinates2.Row) + Math.Abs(coordinates1.Col - coordinates2.Col);
+        }
+
     }
 }
