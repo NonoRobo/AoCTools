@@ -138,6 +138,11 @@ namespace AoCTools.Numbers
         /// </summary>
         public ulong Size { get; protected set; }
 
+        /// <summary>
+        /// Computes median value in Range.
+        /// </summary>
+        public long Median => Min + ((long)Size - 1L) / 2L;
+
         #region IEquatable
 
         /// <inheritdoc/>
