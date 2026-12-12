@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 
 namespace AoCTools.Frame.TwoDimensions
@@ -225,5 +225,83 @@ namespace AoCTools.Frame.TwoDimensions
             return Math.Abs(coordinates1.Row - coordinates2.Row) + Math.Abs(coordinates1.Col - coordinates2.Col);
         }
 
+        /// <summary>
+        /// Computes coordinates of a point from trilateration.
+        /// </summary>
+        /// <param name="coordinates1">Coordinates to #1.</param>
+        /// <param name="distanceTo1">Distance from point to #1.</param>
+        /// <param name="coordinates2">Coordinates to #2.</param>
+        /// <param name="distanceTo2">Distance from point to #2.</param>
+        /// <param name="coordinates3">Coordinates to #3.</param>
+        /// <param name="distanceTo3">Distance from point to #3.</param>
+        /// <returns></returns>
+        public static Coordinates ComputeTrilateration_Euclidian(Coordinates coordinates1, double distanceTo1,
+                                                                 Coordinates coordinates2, double distanceTo2,
+                                                                 Coordinates coordinates3, double distanceTo3)
+        { 
+            double a = 2 * (coordinates2.Row - coordinates1.Row);
+            double b = 2 * (coordinates2.Col - coordinates1.Col);
+            double c = Math.Pow(distanceTo1, 2) - Math.Pow(distanceTo2, 2)
+                     - Math.Pow(coordinates1.Row, 2) + Math.Pow(coordinates2.Row, 2)
+                     - Math.Pow(coordinates1.Col, 2) + Math.Pow(coordinates2.Col, 2);
+            double d = 2 * (coordinates3.Row - coordinates1.Row);
+            double e = 2 * (coordinates3.Col - coordinates1.Col);
+            double f = Math.Pow(distanceTo1, 2) - Math.Pow(distanceTo3, 2)
+                     - Math.Pow(coordinates1.Row, 2) + Math.Pow(coordinates3.Row, 2)
+                     - Math.Pow(coordinates1.Col, 2) + Math.Pow(coordinates3.Col, 2);
+
+            double det = a * e - b * d;
+            double x = (c * e - f * b) / det;
+            double y = (a * f - d * c) / det;
+            return new Coordinates((long)x, (long)y);
+        }
+
+        /// <summary>
+        /// Computes coordinates of a point from trilateration.
+        /// </summary>
+        /// <param name="coordinates1">Coordinates to #1.</param>
+        /// <param name="distanceTo1">Distance from point to #1.</param>
+        /// <param name="coordinates2">Coordinates to #2.</param>
+        /// <param name="distanceTo2">Distance from point to #2.</param>
+        /// <param name="coordinates3">Coordinates to #3.</param>
+        /// <param name="distanceTo3">Distance from point to #3.</param>
+        /// <returns></returns>
+        public static List<Coordinates> ComputeTrilateration_Manhattan(Coordinates coordinates1, long distanceTo1,
+                                                                 Coordinates coordinates2, long distanceTo2,
+                                                                 Coordinates coordinates3, long distanceTo3)
+        {
+            var diamond1 = ComputeManhattanDiamond(coordinates1, distanceTo1);
+            var diamond2 = ComputeManhattanDiamond(coordinates2, distanceTo2);
+            var diamond3 = ComputeManhattanDiamond(coordinates3, distanceTo3);
+
+            var allDiamonds = new List<Coordinates>();
+            allDiamonds.AddRange(diamond1);
+            allDiamonds.AddRange(diamond2);
+            allDiamonds.AddRange(diamond3);
+
+            return allDiamonds
+                .GroupBy(d => d)
+                .Where(g => g.Count() == 3)
+                .Select(g => g.First())
+                .ToList();
+        }
+
+        /// <summary>
+        /// Computes all points on Manhattan Diamond centered on <paramref name="center"/> with radius <paramref name="radius"/>.
+        /// <paramref name="center">Center of Manhattan Diamond.</paramref>
+        /// <paramref name="radius">Radius of Manhattan Diamond.</paramref>
+        /// </summary>
+        public static List<Coordinates> ComputeManhattanDiamond(Coordinates center, long radius)
+        {
+            var diamond = new List<Coordinates>();
+            for (long x = 0, y=radius; x <= radius; x++,y--)
+            {
+                diamond.Add(new Coordinates(center.Row + x, center.Col + y));
+                diamond.Add(new Coordinates(center.Row + x, center.Col - y));
+                diamond.Add(new Coordinates(center.Row - x, center.Col + y));
+                diamond.Add(new Coordinates(center.Row - x, center.Col - y));
+            }
+            return diamond.Distinct().ToList();
+        }
     }
 }
